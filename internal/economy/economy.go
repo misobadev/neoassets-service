@@ -126,15 +126,37 @@ func (c Config) DonorXPBonusPct(status string) int {
 	}
 }
 
+// BonusThreads returns the additive thread bonus of an account: its donor
+// bonus, raised to the monthly supporter bonus for reviewers. The two never
+// add up; the larger one wins.
+func (c Config) BonusThreads(role, donorStatus string) int {
+	b := c.DonorBonusThreads(donorStatus)
+	if role == models.RoleReviewer && c.MonthlySupporterBonusThreads > b {
+		b = c.MonthlySupporterBonusThreads
+	}
+	return b
+}
+
+// XPBonusPct returns the XP bonus (percent) of an account: its donor bonus,
+// raised to the monthly supporter bonus for reviewers (the larger one wins).
+func (c Config) XPBonusPct(role, donorStatus string) int {
+	p := c.DonorXPBonusPct(donorStatus)
+	if role == models.RoleReviewer && c.MonthlySupporterXPBonusPct > p {
+		p = c.MonthlySupporterXPBonusPct
+	}
+	return p
+}
+
 // ThreadsForUser returns the effective scraping threads: admins are maxed,
-// everyone else gets their level-rank base threads plus the donor bonus, capped
-// at the hard maximum (donations never grant XP or rank, only bonus threads).
+// everyone else gets their level-rank base threads plus their bonus (donor, or
+// the monthly supporter bonus for reviewers), capped at the hard maximum
+// (donations never grant XP or rank, only bonus threads).
 func (c Config) ThreadsForUser(role, donorStatus string, xp int) int {
 	if role == models.RoleAdmin {
 		return c.AdminThreads
 	}
 	base := progression.ThreadsForLevel(progression.LevelForXP(xp))
-	total := base + c.DonorBonusThreads(donorStatus)
+	total := base + c.BonusThreads(role, donorStatus)
 	if max := progression.MaxThreads(); total > max {
 		total = max
 	}

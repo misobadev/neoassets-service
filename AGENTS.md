@@ -150,6 +150,9 @@ the user credential is optional and falls back to guest mode.
   12), hard-capped at `progression.MaxThreads()` (20), plus an XP bonus
   (`XP_SUPPORTER_BONUS_PCT` 25, `XP_MONTHLY_SUPPORTER_BONUS_PCT` 50). Donations
   never grant rank. Set via admin `PUT /api/v1/admin/users/{id}/donor`.
+- Reviewers get the monthly supporter bonus (threads and XP) whatever their
+  donor status (`economy.BonusThreads` / `economy.XPBonusPct`): the larger of
+  the reviewer and donor bonus wins, they never stack.
 - Donation integrations (Ko-fi, Patreon): `POST /api/v1/webhooks/kofi` ingests
   Ko-fi payments (form field `data` = JSON, verified with
   `KOFI_VERIFICATION_TOKEN`, constant time). `POST /api/v1/webhooks/patreon`
