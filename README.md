@@ -108,7 +108,9 @@ Threads come from the XP rank (levels 1-10 Novice = 2, then +2 per rank up to
 levels 91-100 Legend = 20; guests 1, admins 20), plus an additive donor bonus
 (supporter +8, monthly supporter +12) capped at the top rank (20). Each thread
 is worth 60 requests per minute for a registered account and 30 for a guest.
-A monthly supporter whose subscription ends stays a supporter.
+A monthly supporter whose subscription ends stays a supporter. Reviewers get
+the monthly supporter bonus (threads and XP) whatever their donor status; the
+larger bonus wins, they never add up.
 `GET /api/v1/config` returns the current values.
 
 | limit | value | when exceeded |

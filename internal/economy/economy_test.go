@@ -63,6 +63,31 @@ func TestDonorBonusAndXP(t *testing.T) {
 	}
 }
 
+func TestReviewerGetsMonthlySupporterBonus(t *testing.T) {
+	d := Default()
+	for _, donor := range []string{models.DonorNone, models.DonorSupporter, models.DonorMonthlySupporter} {
+		if got := d.BonusThreads(models.RoleReviewer, donor); got != 12 {
+			t.Errorf("reviewer %s bonus threads = %d, want 12 (larger bonus wins, no stacking)", donor, got)
+		}
+		if got := d.XPBonusPct(models.RoleReviewer, donor); got != 50 {
+			t.Errorf("reviewer %s XP bonus = %d, want 50", donor, got)
+		}
+	}
+	if got := d.BonusThreads(models.RoleUser, models.DonorSupporter); got != 8 {
+		t.Errorf("user supporter bonus threads = %d, want 8", got)
+	}
+	if got := d.XPBonusPct(models.RoleUser, models.DonorNone); got != 0 {
+		t.Errorf("user none XP bonus = %d, want 0", got)
+	}
+	// Explorer (6 base threads) reviewer without donation: 6 + 12.
+	if got := d.ThreadsForUser(models.RoleReviewer, models.DonorNone, progression.XPForLevel(27)); got != 18 {
+		t.Errorf("explorer reviewer threads = %d, want 18", got)
+	}
+	if got := d.ThreadsForUser(models.RoleReviewer, models.DonorMonthlySupporter, progression.XPForLevel(27)); got != 18 {
+		t.Errorf("explorer reviewer monthly threads = %d, want 18", got)
+	}
+}
+
 func TestOverrideKeepsDefaultsForUnsetValues(t *testing.T) {
 	c := Default().Override(Config{GuestThreads: 3, Points: Points{NewGame: 250}, RPMPerThread: -1})
 	if c.GuestThreads != 3 || c.Points.NewGame != 250 {

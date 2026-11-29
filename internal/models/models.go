@@ -270,7 +270,8 @@ type Rewards struct {
 	// Threads is the active concurrency: level base threads + donor bonus, capped.
 	Threads int `json:"threads"`
 	// DonorStatus is none | supporter | monthly_supporter; DonorBonusThreads is
-	// the additive thread bonus and XPBonusPct the XP bonus (percent).
+	// the additive thread bonus and XPBonusPct the XP bonus (percent). Reviewers
+	// get at least the monthly supporter bonus, whatever their donor status.
 	DonorStatus       string `json:"donor_status"`
 	DonorBonusThreads int    `json:"donor_bonus_threads"`
 	XPBonusPct        int    `json:"xp_bonus_pct"`

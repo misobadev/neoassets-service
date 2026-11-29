@@ -17,8 +17,9 @@ func (s *Service) Rewards(ctx context.Context, userID uuid.UUID) (*models.Reward
 	return s.repo.GetRewards(ctx, userID)
 }
 
-// awardXP credits a user's XP for an approved contribution, applying the donor
-// XP bonus (supporter +25%, monthly supporter +50%). Donations never grant rank.
+// awardXP credits a user's XP for an approved contribution, applying the XP
+// bonus (supporter +25%, monthly supporter and reviewer +50%). Donations never
+// grant rank.
 // Awards are idempotent per submission so a re-approval cannot double-credit.
 func (s *Service) awardXP(ctx context.Context, userID uuid.UUID, baseXP int, reason string, submissionID *uuid.UUID) error {
 	if submissionID != nil {
@@ -35,7 +36,7 @@ func (s *Service) awardXP(ctx context.Context, userID uuid.UUID, baseXP int, rea
 		return err
 	}
 	econ := s.repo.Economy()
-	pct := econ.DonorXPBonusPct(user.DonorStatus)
+	pct := econ.XPBonusPct(user.Role, user.DonorStatus)
 	delta := economy.ApplyXPBonus(baseXP, pct)
 	return s.repo.AwardXP(ctx, userID, delta, reason, submissionID)
 }
